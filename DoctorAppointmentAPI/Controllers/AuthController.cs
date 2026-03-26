@@ -15,7 +15,6 @@ public class AuthController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IJwtService _jwtService;
     private readonly IPasswordHasher _passwordHasher;
-
     public AuthController(AppDbContext context, IJwtService jwtService, IPasswordHasher passwordHasher)
     {
         _context = context;
@@ -29,7 +28,7 @@ public class AuthController : ControllerBase
         if (request.Role == "patient" || request.Role == "admin")
         {
             var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == request.Email && u.IsActive);
+                .FirstOrDefaultAsync(u => u.Email == request.Email);
 
             if (user != null && _passwordHasher.Verify(request.Password, user.Password))
             {
@@ -57,7 +56,7 @@ public class AuthController : ControllerBase
         else if (request.Role == "doctor")
         {
             var doctor = await _context.Doctors
-                .FirstOrDefaultAsync(d => d.Email == request.Email && d.IsAvailable);
+                .FirstOrDefaultAsync(d => d.Email == request.Email);
 
             if (doctor != null && _passwordHasher.Verify(request.Password, doctor.Password))
             {

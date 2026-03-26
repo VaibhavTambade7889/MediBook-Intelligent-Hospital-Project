@@ -1,3 +1,4 @@
+using System;
 using DoctorAppointmentAPI.Data;
 using DoctorAppointmentAPI.Models.DTOs;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +43,16 @@ public class PublicController : ControllerBase
         var totalPatients = await _context.Users.CountAsync(u => u.Role == "patient");
         var totalAppointments = await _context.Appointments.CountAsync(a => a.Status != "cancelled");
 
-        return Ok(new { totalDoctors, totalPatients, totalAppointments });
+        // Debug info
+        var admin = await _context.Users.Where(u => u.Role == "admin").Select(u => new { u.Email, u.IsActive, HashPrefix = u.Password.Substring(0, 10) }).FirstOrDefaultAsync();
+        var doctor = await _context.Doctors.Select(d => new { d.Email, d.IsAvailable, HashPrefix = d.Password.Substring(0, 10) }).FirstOrDefaultAsync();
+
+        return Ok(new { 
+            totalDoctors, 
+            totalPatients, 
+            totalAppointments,
+            debug = new { admin, doctor }
+        });
     }
 
     [HttpGet("doctors/featured")]

@@ -151,3 +151,4 @@ D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\obj\Debug\ne
 D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\obj\Debug\net10.0\compressed\0g3okxo1bn-{0}-tq3p8ovaue-tq3p8ovaue.gz
 D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\obj\Debug\net10.0\compressed\icnnwx1qrl-{0}-mhdoyrl37h-mhdoyrl37h.gz
 D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\obj\Debug\net10.0\DoctorAppointmentAPI.sourcelink.json
