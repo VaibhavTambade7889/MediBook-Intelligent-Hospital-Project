@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Appointments - Admin - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .table-wrapper { background: white; border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+        .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .modern-table th { background: #f8fafc; padding: 1rem; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+        .modern-table td { padding: 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        
+        .badge { padding: 0.3rem 0.6rem; border-radius: 30px; font-size: 0.75rem; font-weight: 700; text-transform: capitalize; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-completed { background: #e0e7ff; color: #3730a3; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .form-select { padding: 0.4rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; font-size: 0.85rem; width: 130px; }
+        .patient-info strong { display: block; color: #1e293b; }
+        .doctor-info small { color: #64748b; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="manage-doctors.html"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="manage-appointments.html" class="active"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-calendar-check"></i> Manage Appointments</h1>
+            <p style="color:#64748b;">View and update all bookings across the system.</p>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div class="table-wrapper">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Appt. No.</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date & Time</th>
+                        <th>Status & Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="appointmentsList">
+                    <tr><td colspan="6" style="text-align:center; padding:2rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('admin');
+            await loadAppointments();
+        });
+
+        async function loadAppointments() {
+            try {
+                const appointments = await api.get('/admin/appointments');
+                const list = document.getElementById('appointmentsList');
+                
+                if (appointments.length === 0) {
+                    list.innerHTML = '<tr><td colspan="6" style="text-align:center;">No appointments found.</td></tr>';
+                    return;
+                }
+
+                list.innerHTML = appointments.map(apt => `
+                    <tr>
+                        <td>#${apt.appointmentId}</td>
+                        <td><strong>${apt.appointmentNumber}</strong></td>
+                        <td class="patient-info">
+                            <strong>${apt.patientName}</strong>
+                            <small style="color:#64748b;">${apt.patientPhone || ''}</small>
+                        </td>
+                        <td class="doctor-info">
+                            <strong>${apt.doctorName}</strong>
+                            <div><span class="badge" style="background:#e0e7ff; color:#3730a3; font-size:0.65rem;">${apt.specialization || ''}</span></div>
+                        </td>
+                        <td>
+                            <div><i class="fas fa-calendar-day"></i> ${api.formatDate(apt.appointmentDate)}</div>
+                            <div><i class="fas fa-clock"></i> ${api.formatTime(apt.appointmentTime)}</div>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:0.5rem;">
+                                <select class="form-select" onchange="updateStatus(${apt.appointmentId}, this.value)">
+                                    <option value="pending" ${apt.status.toLowerCase()==='pending'?'selected':''}>Pending</option>
+                                    <option value="confirmed" ${apt.status.toLowerCase()==='confirmed'?'selected':''}>Confirmed</option>
+                                    <option value="completed" ${apt.status.toLowerCase()==='completed'?'selected':''}>Completed</option>
+                                    <option value="cancelled" ${apt.status.toLowerCase()==='cancelled'?'selected':''}>Cancelled</option>
+                                </select>
+                                <span class="badge status-${apt.status.toLowerCase()}">${apt.status}</span>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                console.error('Failed to load appointments', err);
+            }
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                await api.put(`/admin/appointments/${id}/status`, newStatus);
+                showStatus('Status updated successfully', 'success');
+                await loadAppointments();
+            } catch (err) {
+                showStatus(err.message || 'Update failed', 'error');
+            }
+        }
+
+        function showStatus(msg, type) {
+            const container = document.getElementById('statusMessage');
+            container.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>

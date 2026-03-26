@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        /* CSS from profile.php preserved */
+        .profile-container { max-width: 800px; margin: 0 auto; }
+        .profile-card { background: white; border-radius: 1.5rem; overflow: hidden; box-shadow: var(--shadow-md); margin-bottom: 2rem; }
+        .profile-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 2rem; text-align: center; color: white; }
+        .profile-avatar { width: 100px; height: 100px; background: white; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .profile-avatar i { font-size: 4rem; color: var(--primary); }
+        .profile-body { padding: 2rem; }
+        .form-section { margin-bottom: 2rem; }
+        .form-section h3 { font-size: 1.2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); display: inline-block; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--dark); }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+        .btn-save { background: var(--gradient); color: white; border: none; padding: 0.75rem 2rem; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .divider { height: 1px; background: var(--border); margin: 2rem 0; }
+        .info-text { font-size: 0.85rem; color: var(--gray); margin-top: 0.3rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="../index.html" class="logo">MediBook</a>
+        <div class="nav-links">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="book-appointment.html"><i class="fas fa-calendar-plus"></i> Book</a>
+            <a href="my-appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            <a href="#" onclick="api.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="container profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+                <h2 id="displayFullName">Loading...</h2>
+                <p id="displayEmail">...</p>
+            </div>
+
+            <div class="profile-body">
+                <div id="statusMessage"></div>
+
+                <form id="profileForm">
+                    <div class="form-section">
+                        <h3><i class="fas fa-user-edit"></i> Personal Information</h3>
+                        <div class="form-group">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address (cannot be changed)</label>
+                            <input type="email" id="email" disabled readonly>
+                            <div class="info-text">Your email is used for login and cannot be changed.</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <textarea id="address" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save" id="saveProfileBtn"><i class="fas fa-save"></i> Save Changes</button>
+                </form>
+
+                <div class="divider"></div>
+
+                <form id="passwordForm">
+                    <div class="form-section">
+                        <h3><i class="fas fa-lock"></i> Change Password</h3>
+                        <div class="info-text" style="margin-bottom: 1rem;">Leave blank if you don't want to change your password.</div>
+                        <div class="form-group">
+                            <label for="current_password">Current Password</label>
+                            <input type="password" id="current_password" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="new_password">New Password</label>
+                            <input type="password" id="new_password" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm_password">Confirm New Password</label>
+                            <input type="password" id="confirm_password" autocomplete="off">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save" id="savePasswordBtn"><i class="fas fa-key"></i> Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('patient');
+            
+            // Load Profile Data
+            try {
+                const user = await api.get('/patient/profile');
+                document.getElementById('displayFullName').textContent = user.fullName;
+                document.getElementById('displayEmail').textContent = user.email;
+                document.getElementById('full_name').value = user.fullName;
+                document.getElementById('email').value = user.email;
+                document.getElementById('phone').value = user.phone;
+                document.getElementById('address').value = user.address || '';
+            } catch (err) {
+                console.error('Failed to load profile', err);
+            }
+
+            // Handle Profile Update
+            document.getElementById('profileForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('saveProfileBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                
+                try {
+                    const data = {
+                        fullName: document.getElementById('full_name').value,
+                        phone: document.getElementById('phone').value,
+                        address: document.getElementById('address').value
+                    };
+                    await api.put('/patient/profile', data);
+                    
+                    // Update local storage name if needed
+                    const localUser = JSON.parse(localStorage.getItem('user'));
+                    localUser.fullName = data.fullName;
+                    localStorage.setItem('user', JSON.stringify(localUser));
+                    
+                    document.getElementById('displayFullName').textContent = data.fullName;
+                    showStatus('Profile updated successfully', 'success');
+                } catch (err) {
+                    showStatus(err.message || 'Update failed', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                }
+            };
+
+            // Handle Password Change
+            document.getElementById('passwordForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const newPass = document.getElementById('new_password').value;
+                const confirmPass = document.getElementById('confirm_password').value;
+                
+                if (!newPass) return;
+                if (newPass !== confirmPass) {
+                    showStatus('Passwords do not match', 'error');
+                    return;
+                }
+
+                const btn = document.getElementById('savePasswordBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+                try {
+                    await api.put('/patient/change-password', {
+                        currentPassword: document.getElementById('current_password').value,
+                        newPassword: newPass
+                    });
+                    showStatus('Password changed successfully', 'success');
+                    e.target.reset();
+                } catch (err) {
+                    showStatus(err.message || 'Password change failed', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-key"></i> Update Password';
+                }
+            };
+        });
+
+        function showStatus(msg, type) {
+            const container = document.getElementById('statusMessage');
+            container.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>

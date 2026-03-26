@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Appointments - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        /* Shared Styles */
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .date-header { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--gradient); color: white; padding: 0.5rem 1.5rem; border-radius: 2rem; font-weight: 600; margin: 1.5rem 0; box-shadow: var(--shadow-md); }
+        .table-wrapper { background: white; border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .modern-table th { background: #f8fafc; padding: 1rem 1.5rem; color: #64748b; font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid #e2e8f0; }
+        .modern-table td { padding: 1.2rem 1.5rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        
+        .badge { padding: 0.3rem 0.8rem; border-radius: 30px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-completed { background: #e0e7ff; color: #3730a3; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+        .btn-sm { padding: 0.4rem 0.8rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: 0.3s; color: white; }
+        .btn-confirm { background: #10b981; }
+        .btn-cancel { background: #ef4444; }
+        .btn-complete { background: var(--primary); }
+        .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="appointments.html" class="active"><i class="fas fa-calendar-alt"></i> Appointments</a>
+            <a href="schedule.html"><i class="fas fa-clock"></i> My Schedule</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="profile.html"><i class="fas fa-user-md"></i> My Profile</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-calendar-check"></i> Manage Appointments</h1>
+            <p style="color:#64748b;">Review and update your patient bookings.</p>
+        </div>
+
+        <div id="appointmentsContainer">Loading...</div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('doctor');
+            await loadAppointments();
+        });
+
+        async function loadAppointments() {
+            try {
+                const appointments = await api.get('/doctor/appointments');
+                const container = document.getElementById('appointmentsContainer');
+                
+                if (appointments.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No appointments booked yet.</div>';
+                    return;
+                }
+
+                // Group by date
+                const grouped = appointments.reduce((acc, apt) => {
+                    const date = apt.appointmentDate;
+                    if (!acc[date]) acc[date] = [];
+                    acc[date].push(apt);
+                    return acc;
+                }, {});
+
+                // Sort dates ascending
+                const sortedDates = Object.keys(grouped).sort();
+
+                container.innerHTML = sortedDates.map(date => `
+                    <div style="margin-bottom: 3rem;">
+                        <div class="date-header">
+                            <i class="fas fa-calendar-day"></i> ${api.formatDate(date)}
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Patient</th>
+                                        <th>Symptoms</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${grouped[date].map(apt => `
+                                        <tr>
+                                            <td><strong>${api.formatTime(apt.appointmentTime)}</strong></td>
+                                            <td>${apt.patientName}</td>
+                                            <td><span title="${apt.symptoms || ''}">${apt.symptoms ? apt.symptoms.substring(0, 30) + '...' : '—'}</span></td>
+                                            <td><span class="badge status-${apt.status.toLowerCase()}">${apt.status}</span></td>
+                                            <td>
+                                                <div style="display:flex; gap:0.5rem;">
+                                                    ${apt.status.toLowerCase() === 'pending' ? `
+                                                        <button class="btn-sm btn-confirm" onclick="updateStatus(${apt.appointmentId}, 'confirmed')"><i class="fas fa-check"></i> Confirm</button>
+                                                        <button class="btn-sm btn-cancel" onclick="updateStatus(${apt.appointmentId}, 'cancelled')"><i class="fas fa-times"></i> Cancel</button>
+                                                    ` : ''}
+                                                    ${apt.status.toLowerCase() === 'confirmed' ? `
+                                                        <button class="btn-sm btn-complete" onclick="updateStatus(${apt.appointmentId}, 'completed')"><i class="fas fa-check-double"></i> Mark Completed</button>
+                                                    ` : ''}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('Failed to load appointments', err);
+            }
+        }
+
+        async function updateStatus(id, status) {
+            if (status === 'cancelled' && !confirm('Are you sure you want to cancel this appointment?')) return;
+            try {
+                await api.put(`/doctor/appointments/${id}/status`, status);
+                await loadAppointments();
+            } catch (err) {
+                alert('Update failed');
+            }
+        }
+    </script>
+</body>
+</html>

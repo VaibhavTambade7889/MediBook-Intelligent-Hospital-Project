@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS from register.php preserved exactly */
+        :root {
+            --primary: #1A5F7A;
+            --primary-light: #2C7A9E;
+            --primary-dark: #0E4A63;
+            --secondary: #57A777;
+            --accent: #F79F1F;
+            --gray: #6B7A8D;
+            --border: #E1E8ED;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--secondary) 100%);
+            --bg-body: #ffffff;
+            --card-bg: #f8fafc;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark {
+            --primary: #7C3AED;
+            --primary-light: #8B5CF6;
+            --primary-dark: #6D28D9;
+            --secondary: #06D6A0;
+            --accent: #F97316;
+            --gray: #9CA3AF;
+            --border: #374151;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.2);
+            --shadow-md: 0 10px 15px rgba(0,0,0,0.3);
+            --shadow-lg: 0 20px 40px rgba(0,0,0,0.4);
+            --bg-body: #0F172A;
+            --card-bg: #1E293B;
+            --text-dark: #F3F4F6;
+            --text-light: #9CA3AF;
+        }
+
+        .split-layout { display: flex; min-height: 100vh; }
+        .register-sidebar { flex: 0 0 420px; background: var(--gradient); position: sticky; top: 0; height: 100vh; display: none; flex-direction: column; justify-content: space-between; padding: 3.5rem 3rem; color: white; overflow: hidden; }
+        @media (min-width: 992px) { .register-sidebar { display: flex; } }
+
+        .sidebar-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35; animation: blobDrift 25s infinite alternate ease-in-out; }
+        .blob-1 { width: 450px; height: 450px; background: rgba(255,255,255,0.3); top: -200px; left: -150px; }
+        .blob-2 { width: 350px; height: 350px; background: var(--secondary); bottom: -100px; right: -150px; animation-delay: -12s; }
+        @keyframes blobDrift { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.15) translate(40px, -40px); } }
+
+        .sidebar-top { position: relative; z-index: 10; }
+        .sidebar-logo { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2.5rem; }
+        .sidebar-headline { font-family: 'Outfit', sans-serif; font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+        .sidebar-sub { font-size: 1.05rem; opacity: 0.88; line-height: 1.65; max-width: 340px; }
+
+        .features-list { position: relative; z-index: 10; display: flex; flex-direction: column; gap: 0.9rem; }
+        .feature-item { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 0.9rem 1.2rem; transition: var(--transition); }
+        .feature-icon { width: 42px; height: 42px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+
+        .register-main { flex: 1; background: var(--bg-body); display: flex; justify-content: center; align-items: flex-start; padding: 3rem 2rem; position: relative; overflow-y: auto; }
+        .theme-toggle-fixed { position: fixed; top: 1.5rem; right: 1.5rem; background: var(--card-bg); border: 1px solid var(--border); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-dark); cursor: pointer; z-index: 1000; font-size: 1.2rem; }
+        .register-container { width: 100%; max-width: 520px; padding-top: 1rem; animation: fadeInUp 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-header { margin-bottom: 2.5rem; }
+        .form-header .header-icon { font-size: 2.5rem; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-header h2 { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: var(--text-dark); }
+
+        .section-divider { display: flex; align-items: center; gap: 1rem; margin: 1.8rem 0; color: var(--text-light); font-size: 0.85rem; }
+        .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        .input-group { margin-bottom: 1.6rem; position: relative; }
+        .input-group i.field-icon { position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--text-light); z-index: 2; }
+        .input-group input, .input-group textarea { width: 100%; padding: 1.15rem 1rem 1.15rem 2.9rem; border: 2px solid var(--border); border-radius: 14px; font-size: 1rem; background: var(--card-bg); color: var(--text-dark); transition: var(--transition); }
+        .input-group textarea { min-height: 90px; }
+        .input-group label { position: absolute; left: 2.9rem; top: 50%; transform: translateY(-50%); color: var(--text-light); pointer-events: none; transition: var(--transition); z-index: 1; }
+        
+        .input-group input:focus, .input-group input:not(:placeholder-shown), .input-group textarea:focus, .input-group textarea:not(:placeholder-shown) { border-color: var(--primary); outline: none; background: var(--bg-body); }
+        .input-group input:focus + label, .input-group input:not(:placeholder-shown) + label, .input-group textarea:focus + label, .input-group textarea:not(:placeholder-shown) + label { top: -0.6rem; left: 1rem; transform: none; font-size: 0.78rem; background: var(--bg-body); padding: 0 0.4rem; color: var(--primary); font-weight: 600; z-index: 3; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .strength-meter { margin-top: 0.5rem; }
+        .strength-bars { display: flex; gap: 4px; margin-bottom: 0.3rem; }
+        .bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; }
+
+        .btn-submit { width: 100%; padding: 1.1rem; background: var(--gradient); color: white; border: none; border-radius: 14px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 0.7rem; }
+        .alert { padding: 1rem 1.2rem; border-radius: 12px; margin-bottom: 2rem; font-size: 0.95rem; display: none; align-items: flex-start; gap: 0.8rem; }
+        .alert-error { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+        .auth-links { text-align: center; margin-top: 2rem; font-size: 0.95rem; color: var(--text-light); }
+        .auth-links a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+        .success-card { text-align: center; padding: 3rem 2rem; display: none; }
+        .success-icon { width: 90px; height: 90px; background: linear-gradient(135deg, #10b981, #34d399); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; margin: 0 auto 1.5rem; }
+        .btn-login { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--gradient); color: white; text-decoration: none; padding: 0.9rem 2.5rem; border-radius: 14px; font-weight: 700; }
+
+        @media (max-width: 991px) { .split-layout { flex-direction: column; } .register-main { padding: 5rem 1.5rem 2.5rem; } }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
+    </style>
+</head>
+<body>
+    <div class="split-layout">
+        <div class="register-sidebar">
+            <div class="sidebar-blob blob-1"></div>
+            <div class="sidebar-blob blob-2"></div>
+            <div class="sidebar-top">
+                <div class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</div>
+                <div class="sidebar-headline">Start your health journey today.</div>
+                <p class="sidebar-sub">Join thousands of patients managing their healthcare appointments effortlessly — for free.</p>
+            </div>
+            <div class="features-list">
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-calendar-check"></i></div><div class="feature-text"><strong>Easy Appointments</strong><span>Book in seconds, anytime you need.</span></div></div>
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-user-md"></i></div><div class="feature-text"><strong>Top Doctors</strong><span>Access verified medical professionals.</span></div></div>
+                <div class="feature-item"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><div class="feature-text"><strong>Secure & Private</strong><span>Your data is always encrypted and safe.</span></div></div>
+            </div>
+        </div>
+
+        <div class="register-main">
+            <button class="theme-toggle-fixed" id="themeToggle"><i class="fas fa-moon"></i></button>
+
+            <div class="register-container" id="regContainer">
+                <div class="form-header">
+                    <div class="header-icon"><i class="fas fa-user-circle"></i></div>
+                    <h2>Create Account</h2>
+                    <p>Fill in your details to get started — it only takes a minute.</p>
+                </div>
+
+                <div class="alert alert-error" id="errorAlert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorMessage"></span>
+                </div>
+
+                <form id="registerForm">
+                    <div class="section-divider">Personal Information</div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="text" id="full_name" placeholder=" " required>
+                            <label for="full_name">Full Name</label>
+                            <i class="fas fa-user field-icon"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="tel" id="phone" placeholder=" " required>
+                            <label for="phone">Phone Number</label>
+                            <i class="fas fa-phone field-icon"></i>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="email" placeholder=" " required>
+                        <label for="email">Email Address</label>
+                        <i class="fas fa-envelope field-icon"></i>
+                    </div>
+                    <div class="input-group textarea-group">
+                        <textarea id="address" placeholder=" " rows="3"></textarea>
+                        <label for="address">Home Address (optional)</label>
+                        <i class="fas fa-map-marker-alt field-icon"></i>
+                    </div>
+
+                    <div class="section-divider">Set Password</div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <input type="password" id="password" placeholder=" " required>
+                            <label for="password">Password</label>
+                            <i class="fas fa-lock field-icon"></i>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="confirm_password" placeholder=" " required>
+                            <label for="confirm_password">Confirm Password</label>
+                            <i class="fas fa-check-circle field-icon"></i>
+                        </div>
+                    </div>
+                    <div class="strength-meter">
+                        <div class="strength-bars" id="strengthBars">
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        </div>
+                        <div class="strength-label" id="strengthLabel"></div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-user-plus"></i> Create My Account
+                    </button>
+                </form>
+
+                <div class="auth-links">Already have an account? <a href="login.html">Sign in</a></div>
+            </div>
+
+            <div class="success-card" id="successCard">
+                <div class="success-icon"><i class="fas fa-check"></i></div>
+                <h3>Account Created!</h3>
+                <p>Welcome to MediBook! Your account has been set up successfully. You can now login and start booking appointments.</p>
+                <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Go to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        const regForm = document.getElementById('registerForm');
+        const regContainer = document.getElementById('regContainer');
+        const successCard = document.getElementById('successCard');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Password strength logic
+        const passwordInput = document.getElementById('password');
+        const bars = document.getElementById('strengthBars').children;
+        const strengthLabel = document.getElementById('strengthLabel');
+        const colors = ['#ef4444', '#f59e0b', '#10b981', '#6366f1'];
+        const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+
+        passwordInput.addEventListener('input', function() {
+            const val = this.value;
+            let strength = 0;
+            if (val.length >= 8) strength++;
+            if (/[A-Z]/.test(val)) strength++;
+            if (/[0-9]/.test(val)) strength++;
+            if (/[^A-Za-z0-9]/.test(val)) strength++;
+            for(let i=0; i<4; i++) bars[i].style.background = i < strength ? colors[strength-1] : 'var(--border)';
+            strengthLabel.textContent = val.length > 0 ? labels[strength-1] : '';
+            strengthLabel.style.color = colors[strength-1];
+        });
+
+        regForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm_password').value;
+            
+            if (password !== confirm) {
+                errorMessage.textContent = 'Passwords do not match';
+                errorAlert.style.display = 'flex';
+                return;
+            }
+
+            const data = {
+                fullName: document.getElementById('full_name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                password: password
+            };
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            errorAlert.style.display = 'none';
+
+            try {
+                const response = await api.post('/auth/register', data);
+                if (response.message === 'Registration successful') {
+                    regContainer.style.display = 'none';
+                    successCard.style.display = 'block';
+                } else {
+                    errorMessage.textContent = response.message || 'Registration failed';
+                    errorAlert.style.display = 'flex';
+                }
+            } catch (err) {
+                errorMessage.textContent = 'An error occurred. Please try again.';
+                errorAlert.style.display = 'flex';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> Create My Account';
+            }
+        };
+
+        const themeToggle = document.getElementById('themeToggle');
+        if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+        themeToggle.onclick = () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            themeToggle.innerHTML = document.body.classList.contains('dark') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        };
+    </script>
+</body>
+</html>

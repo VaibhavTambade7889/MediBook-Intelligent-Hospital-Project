@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Settings - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); max-width: 600px; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-control { width: 100%; padding: 0.8rem; border-radius: 0.8rem; border: 1px solid #e2e8f0; }
+        .btn-save { background: var(--gradient); color: white; border: none; padding: 1rem 2rem; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="manage-doctors.html"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="manage-appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a href="settings.html" class="active"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-cog"></i> System Settings</h1>
+            <p style="color:#64748b;">Configure your MediBook platform globally.</p>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div class="glass-card">
+            <h2>General Configuration</h2>
+            <p style="color:#64748b; margin-bottom: 1.5rem;">Manage basic defaults for your application.</p>
+
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label>Site Name</label>
+                    <input type="text" class="form-control" value="MediBook Doctor Appointment System" disabled>
+                    <small style="color:#64748b;">Currently managed by system core.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Default Interface Theme</label>
+                    <select class="form-control">
+                        <option value="light">Light Mode (Default)</option>
+                        <option value="system">System Preference</option>
+                        <option value="dark" disabled>Dark Mode (Coming Soon)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="display:flex; align-items:center; gap:0.5rem; margin-top:2rem;">
+                    <input type="checkbox" id="notify" style="width:18px; height:18px;" checked>
+                    <label for="notify" style="margin:0;">Enable Global Email Notifications</label>
+                </div>
+
+                <hr style="margin: 2rem 0; border:none; border-top:1px solid #e2e8f0;">
+
+                <button type="submit" class="btn-save"><i class="fas fa-save"></i> Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            api.guard('admin');
+            
+            document.getElementById('settingsForm').onsubmit = (e) => {
+                e.preventDefault();
+                const container = document.getElementById('statusMessage');
+                container.innerHTML = '<div class="alert alert-success">Settings updated locally! (Mocked)</div>';
+                setTimeout(() => container.innerHTML = '', 3000);
+            };
+        });
+    </script>
+</body>
+</html>

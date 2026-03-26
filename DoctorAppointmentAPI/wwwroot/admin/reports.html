@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="manage-doctors.html"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="manage-appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="reports.html" class="active"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-chart-line"></i> Reports & Analytics</h1>
+            <p style="color:#64748b;">Visualizing platform appointment data securely.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <div class="glass-card">
+                <h3 style="margin-bottom: 1.5rem;">Appointments (Last 7 Days)</h3>
+                <canvas id="appointmentsChart" height="120"></canvas>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-bottom: 1.5rem;">Status Breakdown</h3>
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('admin');
+            
+            try {
+                const data = await api.get('/admin/reports');
+                renderCharts(data);
+            } catch (err) {
+                console.error('Failed to load reports', err);
+            }
+        });
+
+        function renderCharts(data) {
+            const primaryColor = '#1A5F7A';
+            
+            // Appointments Line Chart
+            new Chart(document.getElementById('appointmentsChart'), {
+                type: 'line',
+                data: {
+                    labels: data.dailyStats.map(d => d.date),
+                    datasets: [{
+                        label: 'Appointments',
+                        data: data.dailyStats.map(d => d.count),
+                        borderColor: primaryColor,
+                        backgroundColor: 'rgba(26, 95, 122, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Status Breakdown Doughnut
+            new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.statusBreakdown.map(s => s.status.charAt(0).toUpperCase() + s.status.slice(1)),
+                    datasets: [{
+                        data: data.statusBreakdown.map(s => s.count),
+                        backgroundColor: ['#10B981', '#F59E0B', '#EF4444', '#3B82F6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

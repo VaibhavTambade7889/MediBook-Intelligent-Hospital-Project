@@ -1,0 +1,11 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\Controllers\AuthController.cs(71,37): error CS1061: 'Doctor' does not contain a definition for 'Id' and no accessible extension method 'Id' accepting a first argument of type 'Doctor' could be found (are you missing a using directive or an assembly reference?) [D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\DoctorAppointmentAPI.csproj]
+
+Build FAILED.
+
+D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\Controllers\AuthController.cs(71,37): error CS1061: 'Doctor' does not contain a definition for 'Id' and no accessible extension method 'Id' accepting a first argument of type 'Doctor' could be found (are you missing a using directive or an assembly reference?) [D:\XAMPP\htdocs\doctor-appointment-system-.net\DoctorAppointmentAPI\DoctorAppointmentAPI.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:03.19

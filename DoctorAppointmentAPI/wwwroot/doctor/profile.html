@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); max-width: 600px; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b; }
+        .form-control { width: 100%; padding: 0.8rem; border-radius: 0.8rem; border: 1px solid #e2e8f0; font-family: inherit; }
+        .form-control:disabled { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+        
+        .btn-save { background: var(--gradient); color: white; border: none; padding: 1rem 2rem; border-radius: 2rem; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 1rem; }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="appointments.html"><i class="fas fa-calendar-alt"></i> Appointments</a>
+            <a href="schedule.html"><i class="fas fa-clock"></i> My Schedule</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="profile.html" class="active"><i class="fas fa-user-md"></i> My Profile</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-user-md"></i> My Professional Profile</h1>
+            <p style="color:#64748b;">Manage your public information and contact details.</p>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div class="glass-card">
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" class="form-control" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Specialization</label>
+                    <input type="text" id="specialization" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Qualification</label>
+                    <input type="text" id="qualification" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Experience (Years)</label>
+                    <input type="number" id="experience" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Consultation Fee ($)</label>
+                    <input type="number" step="0.01" id="fee" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea id="bio" class="form-control" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn-save" id="saveBtn"><i class="fas fa-save"></i> Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('doctor');
+            
+            try {
+                const data = await api.get('/doctor/profile');
+                document.getElementById('email').value = data.email;
+                document.getElementById('fullName').value = data.fullName;
+                document.getElementById('specialization').value = data.specialization;
+                document.getElementById('qualification').value = data.qualification || '';
+                document.getElementById('experience').value = data.experienceYears || '';
+                document.getElementById('phone').value = data.phone || '';
+                document.getElementById('fee').value = data.consultationFee || '';
+                document.getElementById('bio').value = data.bio || '';
+            } catch (err) {
+                console.error('Failed to load profile', err);
+            }
+
+            document.getElementById('profileForm').onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('saveBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+                const payload = {
+                    specialization: document.getElementById('specialization').value,
+                    qualification: document.getElementById('qualification').value,
+                    experienceYears: parseInt(document.getElementById('experience').value) || 0,
+                    consultationFee: parseFloat(document.getElementById('fee').value) || 0,
+                    phone: document.getElementById('phone').value,
+                    address: "", // Can add address field if needed
+                    bio: document.getElementById('bio').value,
+                    isAvailable: true // Can add toggle for availability
+                };
+
+                try {
+                    await api.put('/doctor/profile', payload);
+                    
+                    // Update user name in local storage if changed
+                    const user = JSON.parse(localStorage.getItem('user'));
+                    user.fullName = document.getElementById('fullName').value;
+                    localStorage.setItem('user', JSON.stringify(user));
+
+                    showStatus('Profile updated successfully', 'success');
+                } catch (err) {
+                    showStatus(err.message || 'Update failed', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                }
+            };
+        });
+
+        function showStatus(msg, type) {
+            const container = document.getElementById('statusMessage');
+            container.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>

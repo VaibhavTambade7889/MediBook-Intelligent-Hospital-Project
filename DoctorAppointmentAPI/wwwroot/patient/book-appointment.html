@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        /* CSS from book-appointment.php preserved and simplified */
+        :root {
+            --primary: #1A5F7A;
+            --primary-light: #2C7A9E;
+            --primary-dark: #0E4A63;
+            --secondary: #57A777;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--secondary) 100%);
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.09);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .navbar { background: rgba(255,255,255,0.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.6); box-shadow: 0 2px 12px rgba(0,0,0,0.06); padding: 0.9rem 2.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        .nav-links a.active { color: var(--primary); font-weight: 600; }
+
+        .page-wrapper { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+        .booking-hero { background: var(--gradient); border-radius: 24px; padding: 2.5rem 3rem; color: white; margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: center; }
+        
+        .steps-bar { display: flex; align-items: center; background: var(--card-bg); border-radius: var(--radius); padding: 1.2rem 2rem; box-shadow: var(--shadow-sm); margin-bottom: 2rem; border: 1px solid var(--border); }
+        .step-item { flex: 1; display: flex; align-items: center; gap: 0.7rem; color: var(--text-muted); }
+        .step-item.active { color: var(--primary); }
+        .step-num { width: 36px; height: 36px; border-radius: 50%; background: #e2e8f0; color: var(--text-muted); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .step-item.active .step-num { background: var(--gradient); color: white; }
+        .step-divider { flex: 0 0 2rem; height: 2px; background: var(--border); margin: 0 0.5rem; }
+
+        .booking-grid { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; }
+        @media (max-width: 900px) { .booking-grid { grid-template-columns: 1fr; } }
+
+        .card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 1.5rem; }
+        .card-header { padding: 1.3rem 1.8rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.8rem; }
+        .card-body { padding: 1.8rem; }
+
+        .doctor-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        .doctor-card-option { border: 2px solid var(--border); border-radius: 14px; padding: 1.2rem; cursor: pointer; transition: var(--transition); text-align: center; background: var(--bg); position: relative; }
+        .doctor-card-option.selected { border-color: var(--primary); background: rgba(26,95,122,0.07); box-shadow: 0 0 0 4px rgba(26,95,122,0.1); }
+        .doctor-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 0.8rem; border: 3px solid var(--border); }
+        .doctor-card-option.selected .doctor-avatar { border-color: var(--primary); }
+        
+        .time-slots { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .time-slot { background: var(--bg); border: 2px solid var(--border); border-radius: 10px; padding: 0.6rem 1.1rem; cursor: pointer; transition: 0.3s; font-weight: 600; color: var(--text-muted); }
+        .time-slot:hover { border-color: var(--primary-light); color: var(--primary); }
+        .time-slot.selected { background: var(--gradient); color: white; border-color: transparent; }
+
+        .btn-book { width: 100%; padding: 1.1rem; background: var(--gradient); color: white; border: none; border-radius: 14px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(26, 95, 122, 0.3); transition: 0.3s; }
+        .btn-book:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(26, 95, 122, 0.4); }
+        .btn-book:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .summary-card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; position: sticky; top: 90px; }
+        .summary-header { background: var(--gradient); padding: 1.3rem 1.8rem; color: white; }
+        .summary-body { padding: 1.5rem 1.8rem; }
+        .summary-row { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+        .summary-detail small { display: block; font-size: 0.75rem; color: var(--text-muted); }
+        .summary-detail span { font-weight: 600; font-size: 0.95rem; }
+
+        .success-container { text-align: center; padding: 4rem 2rem; }
+        .success-icon { width: 100px; height: 100px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; margin: 0 auto 1.5rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="../index.html" class="logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="nav-links">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="book-appointment.html" class="active"><i class="fas fa-calendar-plus"></i> Book</a>
+            <a href="my-appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            <a href="#" onclick="api.logout()" style="color:#b91c1c; margin-left:1.5rem;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-wrapper" id="pageContent">
+        <!-- Hero -->
+        <div class="booking-hero">
+            <div class="hero-content">
+                <h1>Book an Appointment</h1>
+                <p>Choose your doctor, pick a date and time — we'll handle the rest.</p>
+            </div>
+            <div style="font-size: 4rem; opacity: 0.2;"><i class="fas fa-stethoscope"></i></div>
+        </div>
+
+        <!-- Steps -->
+        <div class="steps-bar">
+            <div class="step-item active" id="step1">
+                <div class="step-num">1</div>
+                <div><small>Step 1</small><br><span>Doctor</span></div>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item" id="step2">
+                <div class="step-num">2</div>
+                <div><small>Step 2</small><br><span>Date & Time</span></div>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item" id="step3">
+                <div class="step-num">3</div>
+                <div><small>Step 3</small><br><span>Confirm</span></div>
+            </div>
+        </div>
+
+        <div class="booking-grid">
+            <div class="booking-form-area">
+                <form id="bookingForm">
+                    <!-- Step 1: Doctor -->
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-user-md"></i><h3>Select Your Doctor</h3></div>
+                        <div class="card-body">
+                            <div class="doctor-cards-grid" id="doctorGrid">Loading doctors...</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Date & Time -->
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-calendar-alt"></i><h3>Date & Time</h3></div>
+                        <div class="card-body">
+                            <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Appointment Date</label>
+                            <input type="date" id="appointment_date" class="form-control" style="width:100%; padding:0.8rem; border-radius:10px; border:1px solid var(--border); margin-bottom:1.5rem;" required>
+                            
+                            <label style="display:block; margin-bottom:0.5rem; font-weight:600;">Available Time Slots</label>
+                            <div id="slotPlaceholder" style="padding:1.5rem; background:var(--bg); border-radius:10px; text-align:center; color:var(--text-muted); border:2px dashed var(--border);">Select doctor and date to see slots</div>
+                            <div id="slotsGrid" class="time-slots"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Symptoms -->
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-notes-medical"></i><h3>Symptoms / Notes</h3></div>
+                        <div class="card-body">
+                            <textarea id="symptoms" style="width:100%; padding:0.8rem; border-radius:10px; border:1px solid var(--border); min-height:100px;" placeholder="Optional details..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-book" id="bookBtn" disabled><i class="fas fa-calendar-check"></i> Confirm Appointment</button>
+                    <div id="errorAlert" style="display:none; margin-top:1rem;" class="alert alert-error"></div>
+                </form>
+            </div>
+
+            <!-- Summary -->
+            <div class="booking-summary-area">
+                <div class="summary-card">
+                    <div class="summary-header"><h3>Booking Summary</h3></div>
+                    <div class="summary-body" id="summaryArea">
+                        <div style="text-align:center; color:var(--text-muted); padding:2rem;"><i class="fas fa-info-circle"></i> Complete the steps to see summary</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        let selectedDoctor = null;
+        let selectedDate = null;
+        let selectedTime = null;
+        let doctors = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('patient');
+            
+            // Set min date to today
+            document.getElementById('appointment_date').min = new Date().toISOString().split('T')[0];
+
+            // Load Doctors
+            try {
+                doctors = await api.get('/public/doctors');
+                renderDoctors();
+                
+                // Handle URL param ?doctor_id=X
+                const urlParams = new URLSearchParams(window.location.search);
+                const docId = urlParams.get('doctor_id');
+                if (docId) {
+                    selectDoctor(parseInt(docId));
+                }
+            } catch (err) {
+                document.getElementById('doctorGrid').innerHTML = 'Error loading doctors.';
+            }
+
+            // Date Change
+            document.getElementById('appointment_date').addEventListener('change', (e) => {
+                selectedDate = e.target.value;
+                selectedTime = null;
+                updateSteps();
+                loadSlots();
+            });
+
+            // Form Submit
+            document.getElementById('bookingForm').onsubmit = async (e) => {
+                e.preventDefault();
+                if (!selectedDoctor || !selectedDate || !selectedTime) return;
+
+                const btn = document.getElementById('bookBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+
+                try {
+                    const result = await api.post('/patient/appointments', {
+                        doctorId: selectedDoctor.doctorId,
+                        appointmentDate: selectedDate,
+                        appointmentTime: selectedTime,
+                        symptoms: document.getElementById('symptoms').value
+                    });
+                    
+                    showSuccess(result.appointment_number);
+                } catch (err) {
+                    const alert = document.getElementById('errorAlert');
+                    alert.textContent = err.message || 'Booking failed';
+                    alert.style.display = 'block';
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-calendar-check"></i> Confirm Appointment';
+                }
+            };
+        });
+
+        function renderDoctors() {
+            const grid = document.getElementById('doctorGrid');
+            grid.innerHTML = doctors.map(doc => `
+                <div class="doctor-card-option ${selectedDoctor?.doctorId === doc.doctorId ? 'selected' : ''}" onclick="selectDoctor(${doc.doctorId})">
+                    <img src="../assets/images/doctors/${doc.profileImage || 'default-doctor.png'}" class="doctor-avatar">
+                    <h4>${doc.fullName}</h4>
+                    <span class="spec-badge">${doc.specialization}</span>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">$${doc.consultationFee.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectDoctor(id) {
+            selectedDoctor = doctors.find(d => d.doctorId === id);
+            renderDoctors();
+            updateSteps();
+            loadSlots();
+        }
+
+        async function loadSlots() {
+            if (!selectedDoctor || !selectedDate) return;
+
+            const grid = document.getElementById('slotsGrid');
+            const placeholder = document.getElementById('slotPlaceholder');
+            
+            placeholder.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading slots...';
+            placeholder.style.display = 'block';
+            grid.innerHTML = '';
+
+            try {
+                const slots = await api.get(`/public/slots?doctor_id=${selectedDoctor.doctorId}&date=${selectedDate}`);
+                placeholder.style.display = 'none';
+                
+                if (slots.length === 0) {
+                    placeholder.innerHTML = 'No slots available for this day.';
+                    placeholder.style.display = 'block';
+                } else {
+                    grid.innerHTML = slots.map(slot => `
+                        <div class="time-slot ${selectedTime === slot ? 'selected' : ''}" onclick="selectTime('${slot}')">
+                            ${api.formatTime(slot)}
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                placeholder.innerHTML = 'Error loading slots.';
+            }
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            document.querySelectorAll('.time-slot').forEach(el => {
+                el.classList.toggle('selected', el.textContent.trim() === api.formatTime(time));
+            });
+            updateSteps();
+        }
+
+        function updateSteps() {
+            document.getElementById('step1').classList.toggle('active', !!selectedDoctor);
+            document.getElementById('step2').classList.toggle('active', !!selectedDate && !!selectedDoctor);
+            document.getElementById('step3').classList.toggle('active', !!selectedTime);
+            
+            document.getElementById('bookBtn').disabled = !(selectedDoctor && selectedDate && selectedTime);
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const area = document.getElementById('summaryArea');
+            if (!selectedDoctor) {
+                area.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:2rem;">Select a doctor to begin</div>';
+                return;
+            }
+
+            area.innerHTML = `
+                <div class="summary-row">
+                    <div class="summary-detail">
+                        <small>Doctor</small>
+                        <span>${selectedDoctor.fullName}</span>
+                    </div>
+                </div>
+                <div class="summary-row">
+                    <div class="summary-detail">
+                        <small>Consulation Fee</small>
+                        <span>$${selectedDoctor.consultationFee.toFixed(2)}</span>
+                    </div>
+                </div>
+                ${selectedDate ? `
+                <div class="summary-row">
+                    <div class="summary-detail">
+                        <small>Date</small>
+                        <span>${api.formatDate(selectedDate)}</span>
+                    </div>
+                </div>` : ''}
+                ${selectedTime ? `
+                <div class="summary-row">
+                    <div class="summary-detail">
+                        <small>Time Slot</small>
+                        <span>${api.formatTime(selectedTime)}</span>
+                    </div>
+                </div>` : ''}
+            `;
+        }
+
+        function showSuccess(aptNum) {
+            document.getElementById('pageContent').innerHTML = `
+                <div class="success-container">
+                    <div class="success-icon"><i class="fas fa-check"></i></div>
+                    <h2>Appointment Confirmed! 🎉</h2>
+                    <p>Your appointment has been booked. Reference Number: <strong>#${aptNum}</strong><br>
+                    You can view your appointments in the dashboard.</p>
+                    <div style="display:flex; gap:1rem; justify-content:center;">
+                        <a href="my-appointments.html" class="btn-book" style="width:auto; padding:0.8rem 2rem; text-decoration:none;">View My Appointments</a>
+                        <a href="dashboard.html" class="btn-book" style="width:auto; padding:0.8rem 2rem; text-decoration:none; background:var(--bg); color:var(--text);">Go to Dashboard</a>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

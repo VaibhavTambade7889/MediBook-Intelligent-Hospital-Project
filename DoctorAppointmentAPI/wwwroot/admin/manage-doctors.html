@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root { --primary: #1A5F7A; --secondary: #57A777; --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); --radius-lg: 1rem; --shadow-md: 0 4px 16px rgba(0,0,0,0.09); }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .table-wrapper { background: white; border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+        .modern-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .modern-table th { background: #f8fafc; padding: 1rem; color: #64748b; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+        .modern-table td { padding: 1.2rem 1rem; border-bottom: 1px solid #f1f5f9; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-control { width: 100%; padding: 0.8rem; border-radius: 0.8rem; border: 1px solid #e2e8f0; }
+        
+        .btn-primary { background: var(--gradient); color: white; border: none; padding: 1rem 1.5rem; border-radius: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-secondary { background: #EEF2F6; color: var(--primary); border: none; padding: 0.8rem 1.2rem; border-radius: 0.8rem; font-weight: 600; cursor: pointer; }
+        .btn-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0.5rem; border: none; cursor: pointer; transition: 0.3s; color: white; }
+        .btn-edit { background: #3b82f6; }
+        .btn-delete { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="manage-doctors.html" class="active"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="manage-appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+            <a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div style="margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem;"><i class="fas fa-user-md"></i> Manage Doctors</h1>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <button class="btn-primary" onclick="showForm()" style="margin-bottom: 2rem;"><i class="fas fa-plus"></i> Add New Doctor</button>
+
+        <div id="doctorFormWrapper" class="glass-card" style="display: none;">
+            <h2 id="formTitle">Add New Doctor</h2>
+            <form id="doctorForm">
+                <input type="hidden" id="doctorId" value="0">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fullName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password <small>(leave blank to keep current)</small></label>
+                        <input type="password" id="password" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization</label>
+                        <input type="text" id="specialization" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Qualification</label>
+                        <input type="text" id="qualification" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Experience (years)</label>
+                        <input type="number" id="experience" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Consultation Fee ($)</label>
+                        <input type="number" step="0.01" id="fee" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="phone" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Bio</label>
+                    <textarea id="bio" rows="4" class="form-control"></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" class="btn-primary" id="saveBtn"><i class="fas fa-save"></i> Save Doctor</button>
+                    <button type="button" class="btn-secondary" onclick="hideForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="modern-table">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Specialization</th><th>Contact</th><th>Fee</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="doctorList">
+                    <tr><td colspan="6" style="text-align:center; padding:2rem;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        let doctors = [];
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('admin');
+            await loadDoctors();
+        });
+
+        async function loadDoctors() {
+            try {
+                doctors = await api.get('/admin/doctors');
+                renderDoctors();
+            } catch (err) {
+                console.error('Failed to load doctors', err);
+            }
+        }
+
+        function renderDoctors() {
+            const list = document.getElementById('doctorList');
+            list.innerHTML = doctors.map(doc => `
+                <tr>
+                    <td>#${doc.doctorId}</td>
+                    <td><strong>${doc.fullName}</strong></td>
+                    <td><span class="badge" style="background:#e0e7ff; color:#3730a3;">${doc.specialization}</span></td>
+                    <td>
+                        <div>${doc.email}</div>
+                        <small style="color:#64748b;">${doc.phone || ''}</small>
+                    </td>
+                    <td><strong>$${doc.consultationFee.toFixed(2)}</strong></td>
+                    <td>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button class="btn-icon btn-edit" title="Edit" onclick="editDoctor(${doc.doctorId})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon btn-delete" title="Delete" onclick="deleteDoctor(${doc.doctorId})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="6" style="text-align:center;">No doctors found.</td></tr>';
+        }
+
+        function showForm() {
+            document.getElementById('doctorFormWrapper').style.display = 'block';
+            document.getElementById('formTitle').textContent = 'Add New Doctor';
+            document.getElementById('doctorId').value = '0';
+            document.getElementById('doctorForm').reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideForm() {
+            document.getElementById('doctorFormWrapper').style.display = 'none';
+        }
+
+        async function editDoctor(id) {
+            const doc = doctors.find(d => d.doctorId === id);
+            if (!doc) return;
+            
+            // Re-fetch full details if needed, but our list might have enough
+            showForm();
+            document.getElementById('formTitle').textContent = 'Edit Doctor: ' + doc.fullName;
+            document.getElementById('doctorId').value = doc.doctorId;
+            document.getElementById('fullName').value = doc.fullName;
+            document.getElementById('email').value = doc.email;
+            document.getElementById('specialization').value = doc.specialization;
+            document.getElementById('qualification').value = doc.qualification || '';
+            document.getElementById('experience').value = doc.experienceYears || '';
+            document.getElementById('fee').value = doc.consultationFee || '';
+            document.getElementById('phone').value = doc.phone || '';
+            document.getElementById('bio').value = doc.bio || '';
+            document.getElementById('password').value = '';
+        }
+
+        async function deleteDoctor(id) {
+            if (!confirm('Are you sure you want to delete this doctor? This action cannot be undone if they have no appointments.')) return;
+            try {
+                await api.delete(`/admin/doctors/${id}`);
+                showStatus('Doctor deleted successfully', 'success');
+                await loadDoctors();
+            } catch (err) {
+                showStatus(err.message || 'Failed to delete doctor', 'error');
+            }
+        }
+
+        document.getElementById('doctorForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            const id = parseInt(document.getElementById('doctorId').value);
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const payload = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value || null,
+                specialization: document.getElementById('specialization').value,
+                qualification: document.getElementById('qualification').value,
+                experienceYears: parseInt(document.getElementById('experience').value) || 0,
+                consultationFee: parseFloat(document.getElementById('fee').value) || 0,
+                phone: document.getElementById('phone').value,
+                bio: document.getElementById('bio').value
+            };
+
+            try {
+                if (id === 0) {
+                    await api.post('/admin/doctors', payload);
+                    showStatus('Doctor added successfully', 'success');
+                } else {
+                    await api.put(`/admin/doctors/${id}`, payload);
+                    showStatus('Doctor updated successfully', 'success');
+                }
+                hideForm();
+                await loadDoctors();
+            } catch (err) {
+                showStatus(err.message || 'Operation failed', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> Save Doctor';
+            }
+        };
+
+        function showStatus(msg, type) {
+            const container = document.getElementById('statusMessage');
+            container.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+    </script>
+</body>
+</html>
