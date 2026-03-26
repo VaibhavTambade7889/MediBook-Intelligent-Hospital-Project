@@ -239,4 +239,124 @@ public class DoctorController : ControllerBase
 
         return Ok(reviews);
     }
+
+    // Prescription Endpoints
+    [HttpPost("appointments/{id}/prescriptions")]
+    public async Task<IActionResult> AddPrescription(int id, [FromBody] PrescriptionDto dto)
+    {
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a => a.AppointmentId == id && a.DoctorId == CurrentDoctorId);
+
+        if (appointment == null) return NotFound(new { message = "Appointment not found" });
+
+        var prescription = new Prescription
+        {
+            AppointmentId = id,
+            MedicationName = dto.MedicationName,
+            Dosage = dto.Dosage,
+            Frequency = dto.Frequency,
+            Duration = dto.Duration,
+            Instructions = dto.Instructions,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        _context.Prescriptions.Add(prescription);
+        
+        // Also update the legacy prescription field in appointments table for compatibility
+        appointment.Prescription = dto.MedicationName + " - " + dto.Instructions;
+        appointment.Status = "completed"; // Mark as completed when prescription is written
+
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "Prescription added successfully" });
+    }
+
+    [HttpGet("appointments/{id}/prescriptions")]
+    public async Task<IActionResult> GetPrescriptionsByAppointment(int id)
+    {
+        var prescriptions = await _context.Prescriptions
+            .Where(p => p.AppointmentId == id)
+            .Select(p => new PrescriptionDto
+            {
+                PrescriptionId = p.PrescriptionId,
+                AppointmentId = p.AppointmentId,
+                MedicationName = p.MedicationName,
+                Dosage = p.Dosage,
+                Frequency = p.Frequency,
+                Duration = p.Duration,
+                Instructions = p.Instructions,
+                CreatedAt = p.CreatedAt
+            })
+            .ToListAsync();
+
+        return Ok(prescriptions);
+    }
+
+    // Medical Record Endpoints
+    [HttpGet("patients")]
+    public async Task<IActionResult> GetPatients()
+    {
+        var patients = await _context.Appointments
+            .Include(a => a.Patient)
+            .Where(a => a.DoctorId == CurrentDoctorId)
+            .Select(a => a.Patient)
+            .Distinct()
+            .Select(p => new {
+                p.UserId,
+                p.FullName,
+                p.Email,
+                p.Phone,
+                LastVisit = _context.Appointments
+                    .Where(a => a.PatientId == p.UserId && a.DoctorId == CurrentDoctorId)
+                    .OrderByDescending(a => a.AppointmentDate)
+                    .Select(a => a.AppointmentDate)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        return Ok(patients);
+    }
+
+    [HttpGet("patients/{id}/records")]
+    public async Task<IActionResult> GetPatientMedicalRecords(int id)
+    {
+        var records = await _context.MedicalRecords
+            .Where(m => m.PatientId == id && m.DoctorId == CurrentDoctorId)
+            .OrderByDescending(m => m.VisitDate)
+            .Select(m => new MedicalRecordDto
+            {
+                RecordId = m.RecordId,
+                PatientId = m.PatientId,
+                DoctorId = m.DoctorId,
+                Diagnosis = m.Diagnosis,
+                Treatment = m.Treatment,
+                LabResults = m.LabResults,
+                Notes = m.Notes,
+                VisitDate = m.VisitDate
+            })
+            .ToListAsync();
+
+        return Ok(records);
+    }
+
+    [HttpPost("patients/{id}/records")]
+    public async Task<IActionResult> AddMedicalRecord(int id, [FromBody] MedicalRecordDto dto)
+    {
+        var record = new MedicalRecord
+        {
+            PatientId = id,
+            DoctorId = CurrentDoctorId,
+            Diagnosis = dto.Diagnosis,
+            Treatment = dto.Treatment,
+            LabResults = dto.LabResults,
+            Notes = dto.Notes,
+            VisitDate = DateTime.UtcNow,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        _context.MedicalRecords.Add(record);
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "Medical record added successfully" });
+    }
 }

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write Prescription - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root {
+            --primary: #1A5F7A;
+            --secondary: #57A777;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b; }
+        .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 0.8rem; font-size: 1rem; box-sizing: border-box; }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+        .btn-primary { background: var(--gradient); color: white; border: none; padding: 0.8rem 2rem; border-radius: 30px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(26,95,122,0.2); }
+        .appointment-item { display: flex; align-items: center; padding: 1rem; background: #EEF2F6; border-radius: 1rem; margin-bottom: 1rem; justify-content: space-between; }
+        .badge { padding: 0.3rem 0.8rem; border-radius: 30px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize; }
+        .badge-completed { background: #d4edda; color: #155724; }
+        .badge-confirmed { background: #cfe2ff; color: #084298; }
+        #prescriptionModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2.5rem; border-radius: 1.5rem; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="appointments.html"><i class="fas fa-calendar-alt"></i> Appointments</a>
+            <a href="prescription.html" class="active"><i class="fas fa-pills"></i> Prescriptions</a>
+            <a href="medical-records.html"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="schedule.html"><i class="fas fa-clock"></i> My Schedule</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="profile.html"><i class="fas fa-user-md"></i> My Profile</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="glass-card">
+            <h2><i class="fas fa-pills"></i> Prescriptions</h2>
+            <p class="text-muted">Select a confirmed or completed appointment to write a prescription.</p>
+            <div id="appointmentList" style="margin-top: 2rem;">
+                Loading appointments...
+            </div>
+        </div>
+    </div>
+
+    <div id="prescriptionModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3>Write Prescription</h3>
+                <button onclick="closeModal()" style="background:none; border:none; font-size: 1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            <form id="prescriptionForm">
+                <input type="hidden" id="appointmentId">
+                <div class="form-group">
+                    <label>Medication Name</label>
+                    <input type="text" id="medicationName" class="form-control" placeholder="e.g. Paracetamol" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Dosage</label>
+                        <input type="text" id="dosage" class="form-control" placeholder="e.g. 500mg" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency</label>
+                        <select id="frequency" class="form-control" required>
+                            <option value="Once a day">Once a day</option>
+                            <option value="Twice a day">Twice a day</option>
+                            <option value="Three times a day">Three times a day</option>
+                            <option value="Every 4 hours">Every 4 hours</option>
+                            <option value="As needed">As needed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Duration</label>
+                    <input type="text" id="duration" class="form-control" placeholder="e.g. 5 days" required>
+                </div>
+                <div class="form-group">
+                    <label>Instructions</label>
+                    <textarea id="instructions" class="form-control" rows="4" placeholder="e.g. Take after meal"></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Prescription</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('doctor');
+            loadAppointments();
+        });
+
+        async function loadAppointments() {
+            try {
+                const appointments = await api.get('/doctor/appointments');
+                const filtered = appointments.filter(a => a.status === 'confirmed' || a.status === 'completed');
+                
+                const list = document.getElementById('appointmentList');
+                if (filtered.length === 0) {
+                    list.innerHTML = '<div class="alert alert-info">No eligible appointments found.</div>';
+                    return;
+                }
+
+                list.innerHTML = filtered.map(a => `
+                    <div class="appointment-item">
+                        <div>
+                            <strong>${a.patientName}</strong>
+                            <div style="font-size: 0.9rem; color: #64748b;">
+                                <i class="fas fa-calendar"></i> ${a.appointmentDate} at ${api.formatTime(a.appointmentTime)}
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span class="badge badge-${a.status.toLowerCase()}">${a.status}</span>
+                            <button onclick="openModal(${a.appointmentId})" class="btn-primary" style="padding: 0.5rem 1rem;">Write RX</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('appointmentList').innerHTML = 'Failed to load appointments';
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById('appointmentId').value = id;
+            document.getElementById('prescriptionModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('prescriptionModal').style.display = 'none';
+            document.getElementById('prescriptionForm').reset();
+        }
+
+        document.getElementById('prescriptionForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('appointmentId').value;
+            const data = {
+                medicationName: document.getElementById('medicationName').value,
+                dosage: document.getElementById('dosage').value,
+                frequency: document.getElementById('frequency').value,
+                duration: document.getElementById('duration').value,
+                instructions: document.getElementById('instructions').value
+            };
+
+            try {
+                await api.post(`/doctor/appointments/${id}/prescriptions`, data);
+                alert('Prescription saved successfully!');
+                closeModal();
+                loadAppointments();
+            } catch (err) {
+                alert('Failed to save prescription');
+            }
+        };
+    </script>
+</body>
+</html>

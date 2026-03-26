@@ -63,4 +63,5 @@ public class Doctor
     public ICollection<DoctorSchedule> Schedules { get; set; } = new List<DoctorSchedule>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    public ICollection<MedicalRecord> MedicalRecords { get; set; } = new List<MedicalRecord>();
 }

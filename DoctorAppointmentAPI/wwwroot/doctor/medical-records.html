@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Medical Records - MediBook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        :root {
+            --primary: #1A5F7A;
+            --secondary: #57A777;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        body { background: #f5f7fa; font-family: 'Inter', sans-serif; display: flex; min-height: 100vh; margin: 0; }
+        .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 2rem; display: flex; flex-direction: column; }
+        .sidebar-logo { font-size: 1.5rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2rem; text-decoration: none; }
+        .sidebar-nav { flex: 1; }
+        .sidebar-nav a { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: #64748b; text-decoration: none; border-radius: 0.8rem; margin-bottom: 0.5rem; transition: 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(26,95,122,0.08); color: var(--primary); font-weight: 600; }
+        .main-content { flex: 1; padding: 2.5rem; }
+        .glass-card { background: white; border-radius: 1.5rem; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .patient-card { cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 1.25rem; background: #EEF2F6; border-radius: 1rem; margin-bottom: 1rem; transition: 0.3s; }
+        .patient-card:hover { background: #E2E8F0; transform: translateX(5px); }
+        .btn-primary { background: var(--gradient); color: white; border: none; padding: 0.8rem 2rem; border-radius: 30px; cursor: pointer; font-weight: 600; }
+        #recordModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2.5rem; border-radius: 1.5rem; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; }
+        .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0; border-radius: 0.8rem; margin-bottom: 1rem; }
+        .record-entry { border-left: 4px solid var(--primary); padding-left: 1rem; margin-bottom: 1.5rem; }
+        .record-date { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <a href="../index.html" class="sidebar-logo"><i class="fas fa-heartbeat"></i> MediBook</a>
+        <div class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="appointments.html"><i class="fas fa-calendar-alt"></i> Appointments</a>
+            <a href="prescription.html"><i class="fas fa-pills"></i> Prescriptions</a>
+            <a href="medical-records.html" class="active"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="schedule.html"><i class="fas fa-clock"></i> My Schedule</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="profile.html"><i class="fas fa-user-md"></i> My Profile</a>
+        </div>
+        <a href="#" onclick="api.logout()" style="color:#ef4444; text-decoration:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="glass-card">
+            <h2><i class="fas fa-users"></i> My Patients</h2>
+            <div id="patientList" style="margin-top: 2rem;">
+                Loading patients...
+            </div>
+        </div>
+    </div>
+
+    <div id="recordModal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 id="patientNameHeader">Medical Records</h3>
+                <button onclick="closeModal()" style="background:none; border:none; font-size: 1.5rem; cursor:pointer;">&times;</button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h4>Add New Record</h4>
+                    <form id="recordForm">
+                        <input type="hidden" id="patientId">
+                        <label>Diagnosis</label>
+                        <textarea id="diagnosis" class="form-control" rows="3" required></textarea>
+                        <label>Treatment Plan</label>
+                        <textarea id="treatment" class="form-control" rows="3"></textarea>
+                        <label>Lab Results / Notes</label>
+                        <textarea id="results" class="form-control" rows="3"></textarea>
+                        <button type="submit" class="btn-primary" style="width: 100%;">Save Record</button>
+                    </form>
+                </div>
+                <div style="border-left: 1px solid #e2e8f0; padding-left: 2rem;">
+                    <h4>Past Records</h4>
+                    <div id="pastRecords" style="max-height: 400px; overflow-y: auto;">
+                        Select a patient to see records.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            api.guard('doctor');
+            loadPatients();
+        });
+
+        async function loadPatients() {
+            try {
+                const patients = await api.get('/doctor/patients');
+                const list = document.getElementById('patientList');
+                if (patients.length === 0) {
+                    list.innerHTML = '<p>No patients found.</p>';
+                    return;
+                }
+
+                list.innerHTML = patients.map(p => `
+                    <div class="patient-card" onclick="openRecords(${p.userId}, '${p.fullName}')">
+                        <div>
+                            <strong>${p.fullName}</strong><br>
+                            <small class="text-muted">${p.email}</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 0.85rem; color: #64748b;">Last Visit: ${p.lastVisit || 'N/A'}</span>
+                            <i class="fas fa-chevron-right" style="margin-left: 1rem; color: #CBD5E1;"></i>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('patientList').innerHTML = 'Failed to load patients';
+            }
+        }
+
+        async function openRecords(id, name) {
+            document.getElementById('patientId').value = id;
+            document.getElementById('patientNameHeader').textContent = 'Records for ' + name;
+            document.getElementById('recordModal').style.display = 'flex';
+            
+            try {
+                const records = await api.get(`/doctor/patients/${id}/records`);
+                const pastArea = document.getElementById('pastRecords');
+                if (records.length === 0) {
+                    pastArea.innerHTML = '<p class="text-muted">No past records found.</p>';
+                } else {
+                    pastArea.innerHTML = records.map(r => `
+                        <div class="record-entry">
+                            <div class="record-date">${new Date(r.visitDate).toLocaleDateString()}</div>
+                            <strong>Diagnosis:</strong> ${r.diagnosis}<br>
+                            ${r.treatment ? `<strong>Treatment:</strong> ${r.treatment}<br>` : ''}
+                            ${r.notes ? `<small>${r.notes}</small>` : ''}
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Failed to load records');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('recordModal').style.display = 'none';
+            document.getElementById('recordForm').reset();
+        }
+
+        document.getElementById('recordForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('patientId').value;
+            const data = {
+                diagnosis: document.getElementById('diagnosis').value,
+                treatment: document.getElementById('treatment').value,
+                labResults: document.getElementById('results').value,
+                notes: ''
+            };
+
+            try {
+                await api.post(`/doctor/patients/${id}/records`, data);
+                alert('Record saved!');
+                const name = document.getElementById('patientNameHeader').textContent.replace('Records for ', '');
+                openRecords(id, name);
+                document.getElementById('recordForm').reset();
+            } catch (err) {
+                alert('Failed to save record');
+            }
+        };
+    </script>
+</body>
+</html>

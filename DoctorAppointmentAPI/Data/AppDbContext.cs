@@ -15,6 +15,8 @@ public class AppDbContext : DbContext
     public DbSet<DoctorSchedule> DoctorSchedules { get; set; }
     public DbSet<Review> Reviews { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<Prescription> Prescriptions { get; set; }
+    public DbSet<MedicalRecord> MedicalRecords { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +65,23 @@ public class AppDbContext : DbContext
             .HasOne(n => n.Doctor)
             .WithMany(d => d.Notifications)
             .HasForeignKey(n => n.DoctorId);
+
+        // Configure Prescription relationships
+        modelBuilder.Entity<Prescription>()
+            .HasOne(p => p.Appointment)
+            .WithMany(a => a.Prescriptions)
+            .HasForeignKey(p => p.AppointmentId);
+
+        // Configure MedicalRecord relationships
+        modelBuilder.Entity<MedicalRecord>()
+            .HasOne(m => m.Patient)
+            .WithMany(u => u.MedicalRecords)
+            .HasForeignKey(m => m.PatientId);
+
+        modelBuilder.Entity<MedicalRecord>()
+            .HasOne(m => m.Doctor)
+            .WithMany(d => d.MedicalRecords)
+            .HasForeignKey(m => m.DoctorId);
 
         // Precision for decimals
         modelBuilder.Entity<Doctor>()

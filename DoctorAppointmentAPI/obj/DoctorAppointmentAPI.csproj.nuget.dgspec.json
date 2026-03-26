@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj": {}
+    "d:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj": {}
   },
   "projects": {
-    "D:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj": {
+    "d:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj",
+        "projectUniqueName": "d:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj",
         "projectName": "DoctorAppointmentAPI",
-        "projectPath": "D:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj",
+        "projectPath": "d:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\DoctorAppointmentAPI.csproj",
         "packagesPath": "C:\\Users\\Vaibhav\\.nuget\\packages\\",
-        "outputPath": "D:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\obj\\",
+        "outputPath": "d:\\XAMPP\\htdocs\\doctor-appointment-system-.net\\DoctorAppointmentAPI\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

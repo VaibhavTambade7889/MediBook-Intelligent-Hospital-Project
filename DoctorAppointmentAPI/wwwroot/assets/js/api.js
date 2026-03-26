@@ -52,6 +52,9 @@ const api = {
             headers,
             body: JSON.stringify(data)
         });
+        if (response.status === 401) {
+            api.logout();
+        }
         return response.json();
     },
 
@@ -67,6 +70,9 @@ const api = {
             method: 'DELETE',
             headers
         });
+        if (response.status === 401) {
+            api.logout();
+        }
         return response.json();
     },
 

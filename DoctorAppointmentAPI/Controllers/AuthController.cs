@@ -30,51 +30,75 @@ public class AuthController : ControllerBase
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == request.Email);
 
-            if (user != null && _passwordHasher.Verify(request.Password, user.Password))
+            if (user == null)
             {
-                // In the PHP version, admin role is checked against the role column in users table
-                if (request.Role == "admin" && user.Role != "admin")
-                {
-                    return Unauthorized(new { message = "Invalid role for this user" });
-                }
-
-                var token = _jwtService.GenerateToken(user.UserId, user.Role, "user", user.FullName, user.Email);
-                return Ok(new LoginResponse
-                {
-                    Token = token,
-                    User = new UserData
-                    {
-                        UserType = "user",
-                        Id = user.UserId,
-                        FullName = user.FullName,
-                        Email = user.Email,
-                        Role = user.Role
-                    }
-                });
+                return Unauthorized(new { message = "Invalid email or password" });
             }
+
+            if (!_passwordHasher.Verify(request.Password, user.Password))
+            {
+                return Unauthorized(new { message = "Invalid email or password" });
+            }
+
+            if (!user.IsActive)
+            {
+                return Unauthorized(new { message = "Account is inactive. Please contact support." });
+            }
+
+            // In the PHP version, admin role is checked against the role column in users table
+            if (request.Role == "admin" && user.Role != "admin")
+            {
+                return Unauthorized(new { message = "Invalid role for this user" });
+            }
+
+            var token = _jwtService.GenerateToken(user.UserId, user.Role, "user", user.FullName, user.Email);
+            return Ok(new LoginResponse
+            {
+                Token = token,
+                User = new UserData
+                {
+                    UserType = "user",
+                    Id = user.UserId,
+                    FullName = user.FullName,
+                    Email = user.Email,
+                    Role = user.Role
+                }
+            });
         }
         else if (request.Role == "doctor")
         {
             var doctor = await _context.Doctors
                 .FirstOrDefaultAsync(d => d.Email == request.Email);
 
-            if (doctor != null && _passwordHasher.Verify(request.Password, doctor.Password))
+            if (doctor == null)
             {
-                var token = _jwtService.GenerateToken(doctor.DoctorId, "doctor", "doctor", doctor.FullName, doctor.Email);
-                return Ok(new LoginResponse
-                {
-                    Token = token,
-                    User = new UserData
-                    {
-                        UserType = "doctor",
-                        Id = doctor.DoctorId,
-                        FullName = doctor.FullName,
-                        Email = doctor.Email,
-                        Role = "doctor",
-                        Specialization = doctor.Specialization
-                    }
-                });
+                return Unauthorized(new { message = "Invalid email or password" });
             }
+
+            if (!_passwordHasher.Verify(request.Password, doctor.Password))
+            {
+                return Unauthorized(new { message = "Invalid email or password" });
+            }
+
+            if (!doctor.IsAvailable)
+            {
+                return Unauthorized(new { message = "Doctor account is currently unavailable." });
+            }
+
+            var token = _jwtService.GenerateToken(doctor.DoctorId, "doctor", "doctor", doctor.FullName, doctor.Email);
+            return Ok(new LoginResponse
+            {
+                Token = token,
+                User = new UserData
+                {
+                    UserType = "doctor",
+                    Id = doctor.DoctorId,
+                    FullName = doctor.FullName,
+                    Email = doctor.Email,
+                    Role = "doctor",
+                    Specialization = doctor.Specialization
+                }
+            });
         }
 
         return Unauthorized(new { message = "Invalid email or password" });

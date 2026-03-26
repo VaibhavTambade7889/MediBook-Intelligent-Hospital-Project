@@ -60,4 +60,5 @@ public class Appointment
     public Doctor Doctor { get; set; } = null!;
 
     public Review? Review { get; set; }
+    public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
 }
